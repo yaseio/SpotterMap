@@ -1,6 +1,6 @@
 {
- "name": "ТранСпот – карта для транспортных фанатов",
- "short_name": "ТранСпот",
+ "name": "SpotterMap – карта для транспортных фанатов",
+ "short_name": "SpotterMap",
  "lang": "ru",
  "id": "./",
  "start_url": "./",
