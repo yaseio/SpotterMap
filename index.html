@@ -195,18 +195,13 @@ function paint(){raf=0;HR=[];RS=selD&&!sel&&selD.rt?.length?selD.rt:null;const d
   g.globalAlpha=dim?.45:1;g.beginPath();g.roundRect(x-R,y-R,2*R,2*R,R*.45);g.fillStyle=col.el;g.fill();g.strokeStyle=col.bg;g.lineWidth=1.8;g.stroke();
   const u=R/10;g.fillStyle=col.bg;g.beginPath();g.roundRect(x-5*u,y-6.3*u,10*u,10.2*u,2.6*u);g.fill();g.strokeStyle=col.bg;g.lineWidth=1.5*u;g.beginPath();g.moveTo(x-2.6*u,y+4*u);g.lineTo(x-4.6*u,y+6.6*u);g.moveTo(x+2.6*u,y+4*u);g.lineTo(x+4.6*u,y+6.6*u);g.stroke();
   g.fillStyle=col.el;g.fillRect(x-3.3*u,y-4.2*u,6.6*u,3.6*u);g.beginPath();g.arc(x-2.4*u,y+1.7*u,1*u,0,7);g.arc(x+2.4*u,y+1.7*u,1*u,0,7);g.fill();g.globalAlpha=1}
- // электрички: стрелка и направление там, где кончается карта
- if(c.rail&&lay.r)for(const[e,q,t,m]of c.RE??=railEnds(c)){const x=X(e[0]),y=Y(e[1]),D=Math.hypot(e[0]-q[0],e[1]-q[1])||1,ux=(e[0]-q[0])/D,uy=(e[1]-q[1])/D,L=30,tx=x+ux*L,ty=y+uy*L;if(x<-20||y<-20||x>W+20||y>H+20)continue;
-  g.globalAlpha=dim?.45:1;const A=Math.atan2(uy,ux);for(const[cl,w]of[[col.land,rw*.8+4],[col.el,Math.max(3,rw*.8)]]){const z=cl==col.el?-9:4;g.beginPath();g.moveTo(x+ux*z,y+uy*z);g.lineTo(tx,ty);g.moveTo(tx+Math.cos(A+2.5)*13,ty+Math.sin(A+2.5)*13);g.lineTo(tx,ty);g.lineTo(tx+Math.cos(A-2.5)*13,ty+Math.sin(A-2.5)*13);g.strokeStyle=cl;g.lineWidth=w;g.stroke()}
-  for(let i=0;i<=4;i++)put(x+ux*L*i/4-8,y+uy*L*i/4-8,16,16);
-  // подпись вдоль линии: точки от острия стрелки назад, расстояния s
-  const P=[[tx+ux*170,ty+uy*170],[tx,ty],[x,y]],S=[-170,0,L];for(const z of m){const a=[X(z[0]),Y(z[1])],b=P.at(-1),d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<.5)continue;P.push(a);S.push(S.at(-1)+d);if(S.at(-1)>520)break}
-  const pt=n=>{let i=1;while(i<P.length-1&&S[i]<n)i++;const f=(n-S[i-1])/((S[i]-S[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f]};
-  const f='700 13.5px ';g.font=f+ff;const w=g.measureText(t).width;let best=null;const EP=c.E.map(q=>[X(q[1]),Y(-q[2])]);
-  for(let n=-150;n+w<Math.min(S.at(-1),340);n+=8){const Q=[];for(let i=0;i<=10;i++)Q.push(pt(n+w*i/10));let a=Q[0],b=Q[10];if(a[0]>b[0])[a,b]=[b,a];const C=Math.hypot(b[0]-a[0],b[1]-a[1]);if(C<w*.9)continue;const cx=(b[0]-a[0])/C,cy=(b[1]-a[1])/C,dv=Q.map(q=>(q[0]-a[0])*-cy+(q[1]-a[1])*cx),lo=Math.min(...dv),hi=Math.max(...dv);
-   for(const sd of[-1,1]){const of=sd<0?lo-13:hi+13,ox=(a[0]+b[0])/2-cy*of,oy=(a[1]+b[1])/2+cx*of,bs=[];for(let i=0;i<=12;i++){const u=(i/12-.5)*w;bs.push([ox+cx*u-6,oy+cy*u-6])}
-    if(bs.some(z=>z[0]<3||z[1]<3||z[0]>W-15||z[1]>H-15||hit(z[0],z[1],12,12)||EP.some(q=>Math.abs(q[0]-z[0]-6)<16&&Math.abs(q[1]-z[1]-6)<16)))continue;const c0=(hi-lo)*6+(n<4?20-n*.6:n*.35)+(sd>0?8:0);if(!best||c0<best[0])best=[c0,ox,oy,Math.atan2(cy,cx),bs]}}
-  if(best){best[4].forEach(z=>put(z[0]-1,z[1]-1,14,14));g.save();g.translate(best[1],best[2]);g.rotate(best[3]);halo(t,0,.5,f,col.el);g.restore()}g.globalAlpha=1}
+ // электрички: стрелка и надпись у края карты. Закреплены на карте: место одно, размер меняется вместе с масштабом
+ if(c.rail&&lay.r){const z=Math.min(1.8,k/RK);if(z>.42)for(const o of c.RE??=railEnds(c)){const[e,q,t]=o,x=X(e[0]),y=Y(e[1]),D=Math.hypot(e[0]-q[0],e[1]-q[1])||1,ux=(e[0]-q[0])/D,uy=(e[1]-q[1])/D,L=30*z,tx=x+ux*L,ty=y+uy*L,h=13*z;
+  g.globalAlpha=dim?.35:.85;
+  if(x>-60&&y>-60&&x<W+60&&y<H+60){const A=Math.atan2(uy,ux),lw=Math.min(rw*.8,3.4*z);g.beginPath();g.moveTo(x-ux*3,y-uy*3);g.lineTo(tx,ty);g.moveTo(tx+Math.cos(A+2.5)*h,ty+Math.sin(A+2.5)*h);g.lineTo(tx,ty);g.lineTo(tx+Math.cos(A-2.5)*h,ty+Math.sin(A-2.5)*h);g.strokeStyle=col.el;g.lineWidth=lw;g.stroke();for(let i=0;i<=4;i++)put(x+ux*L*i/4-5,y+uy*L*i/4-5,10,10)}
+  g.font='600 13.5px '+ff;const w=g.measureText(t).width;if(o.w!=w){o.w=w;o.b=railText(c,o,w)}
+  if(o.b){const[px,py,an,sx,sy]=o.b,X1=X(px)+sx*z,Y1=Y(py)+sy*z,hw=w*z/2;if(X1>-hw&&Y1>-hw&&X1<W+hw&&Y1<H+hw){const n=Math.ceil(hw/6);for(let i=-n;i<=n;i++)put(X1+Math.cos(an)*hw*i/n-7*z,Y1+Math.sin(an)*hw*i/n-7*z,14*z,14*z);g.save();g.translate(X1,Y1);g.rotate(an);halo(t,0,.5,'600 '+13.5*z+'px ',col.el);g.restore()}}
+  g.globalAlpha=1}}
  // стрелки кольца
  const arr=(x,y,a,cl,z)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-z*.5,-z);g.lineTo(z*.5,0);g.lineTo(-z*.5,z);g.strokeStyle=cl;g.lineWidth=Math.max(1.3,Math.min(2,z*.5));g.stroke();g.restore()};
  const run=(l,gap,z,ac=col.bg)=>{const p=l.map(q=>[X(q[0]),Y(q[1])]),T=p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),st=T<gap*1.5?T:T/Math.round(T/gap);let n=st/2;
@@ -290,6 +285,14 @@ function paint(){raf=0;HR=[];RS=selD&&!sel&&selD.rt?.length?selD.rt:null;const d
 const REN={samara:[[0,4240,'на Новокуйбышевск и Сызрань'],[28342,21345,'на Кинель и Похвистнево'],[22992,26393,'на Тольятти']],tlt:[[36288,4416,'на Самару'],[21438,0,'на Жигулёвск и Сызрань']],nk:[[0,991,'на Чапаевск и Сызрань'],[21300,11320,'на Самару']]};
 // конец линии, точка примерно в 250 м до него (для направления), подпись
 const railEnds=c=>{const k=Object.keys(DATA).find(n=>DATA[n]===c),o=[];for(const a of c.rail.l){const l=dec(a);for(const m of[l,l.slice().reverse()]){const e=m[0],t=REN[k]?.find(z=>Math.hypot(z[0]-e[0],z[1]+e[1])<30);if(!t)continue;let i=1;while(i<m.length-1&&Math.hypot(m[i][0]-e[0],m[i][1]-e[1])<250)i++;o.push([e,m[i],t[2],m])}}return o};
+// место надписи считается один раз для масштаба RK: точка линии на карте, угол и отступ от неё
+const RK=.06,railText=(c,[e,q,t,m],w)=>{const D=Math.hypot(e[0]-q[0],e[1]-q[1])||1,ux=(e[0]-q[0])/D,uy=(e[1]-q[1])/D,x=e[0]*RK,y=e[1]*RK,P=[[x+ux*200,y+uy*200],[x+ux*30,y+uy*30],[x,y]],S=[-170,0,30];
+ for(const z of m){const a=[z[0]*RK,z[1]*RK],b=P.at(-1),d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<.5)continue;P.push(a);S.push(S.at(-1)+d);if(S.at(-1)>420)break}
+ const pt=n=>{let i=1;while(i<P.length-1&&S[i]<n)i++;const f=(n-S[i-1])/((S[i]-S[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f]},O=[...c.rail.s.map(s=>[s[1]*RK,-s[2]*RK]),...c.E.map(s=>[s[1]*RK,-s[2]*RK])];let best=null;
+ for(let n=-150;n+w<Math.min(S.at(-1),400);n+=6){const Q=[];for(let i=0;i<=10;i++)Q.push(pt(n+w*i/10));let a=Q[0],b=Q[10];if(a[0]>b[0])[a,b]=[b,a];const C=Math.hypot(b[0]-a[0],b[1]-a[1]);if(C<w*.9)continue;const cx=(b[0]-a[0])/C,cy=(b[1]-a[1])/C,dv=Q.map(q=>(q[0]-a[0])*-cy+(q[1]-a[1])*cx),lo=Math.min(...dv),hi=Math.max(...dv);
+  for(const sd of[-1,1]){const of=sd<0?lo-12:hi+12,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ox=mx-cy*of,oy=my+cx*of;let bad=0;for(const p of O){const u=(p[0]-ox)*cx+(p[1]-oy)*cy,v2=-(p[0]-ox)*cy+(p[1]-oy)*cx;if(Math.abs(u)<w/2+9&&Math.abs(v2)<17)bad++}
+   const c0=(hi-lo)*6+(n<4?20-n*.6:n*.35)+(sd>0?8:0)+bad*90;if(!best||c0<best[0])best=[c0,[mx/RK,my/RK,Math.atan2(cy,cx),-cy*of,cx*of]]}}
+ return best&&best[1]};
 const go=()=>{raf||=requestAnimationFrame(draw)};
 const soft=()=>{if(raf)return;if(!bv||cost<7)return go();const s=v.k/bv.k,dx=(bv.x-v.x)*v.k,dy=(bv.y-v.y)*v.k;if(Math.abs(dx)>W*.16||Math.abs(dy)>H*.16||s>1.5||s<.75)return go();cv.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;clearTimeout(tm);tm=setTimeout(go,120)};
 function lim(){const c=DATA[cur];v.k=Math.min(1.2,Math.max(Math.min(W/c.w,H/c.h)*.8,v.k));v.x=Math.min(c.w,Math.max(0,v.x));v.y=Math.min(0,Math.max(-c.h,v.y))}
