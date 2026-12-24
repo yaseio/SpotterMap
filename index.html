@@ -195,6 +195,11 @@ function paint(){raf=0;HR=[];RS=selD&&!sel&&selD.rt?.length?selD.rt:null;const d
   g.globalAlpha=dim?.45:1;g.beginPath();g.roundRect(x-R,y-R,2*R,2*R,R*.45);g.fillStyle=col.el;g.fill();g.strokeStyle=col.bg;g.lineWidth=1.8;g.stroke();
   const u=R/10;g.fillStyle=col.bg;g.beginPath();g.roundRect(x-5*u,y-6.3*u,10*u,10.2*u,2.6*u);g.fill();g.strokeStyle=col.bg;g.lineWidth=1.5*u;g.beginPath();g.moveTo(x-2.6*u,y+4*u);g.lineTo(x-4.6*u,y+6.6*u);g.moveTo(x+2.6*u,y+4*u);g.lineTo(x+4.6*u,y+6.6*u);g.stroke();
   g.fillStyle=col.el;g.fillRect(x-3.3*u,y-4.2*u,6.6*u,3.6*u);g.beginPath();g.arc(x-2.4*u,y+1.7*u,1*u,0,7);g.arc(x+2.4*u,y+1.7*u,1*u,0,7);g.fill();g.globalAlpha=1}
+ // электрички: стрелка и направление там, где кончается карта
+ if(c.rail&&lay.r)for(const[e,q,t]of c.RE??=railEnds(c)){const x=X(e[0]),y=Y(e[1]),D=Math.hypot(e[0]-q[0],e[1]-q[1])||1,ux=(e[0]-q[0])/D,uy=(e[1]-q[1])/D,L=30,tx=x+ux*L,ty=y+uy*L;if(x<-20||y<-20||x>W+20||y>H+20)continue;
+  g.globalAlpha=dim?.45:1;const A=Math.atan2(uy,ux);for(const[cl,w]of[[col.land,rw*.8+4],[col.el,Math.max(3,rw*.8)]]){const z=cl==col.el?-9:4;g.beginPath();g.moveTo(x+ux*z,y+uy*z);g.lineTo(tx,ty);g.moveTo(tx+Math.cos(A+2.5)*13,ty+Math.sin(A+2.5)*13);g.lineTo(tx,ty);g.lineTo(tx+Math.cos(A-2.5)*13,ty+Math.sin(A-2.5)*13);g.strokeStyle=cl;g.lineWidth=w;g.stroke()}
+  for(let i=0;i<=4;i++)put(x+ux*L*i/4-8,y+uy*L*i/4-8,16,16);
+  g.font='700 13.5px '+ff;const w=g.measureText(t).width+16,h=25;for(const[a,b]of[[tx+ux*12+(ux>0?0:-w),ty+uy*12-h/2],[tx-w/2,ty+(uy<0?-h-10:10)],[tx-w/2,ty+(uy<0?12:-h-12)],[x+14,y-h/2],[x-14-w,y-h/2],[x-w/2,y+16],[x-w/2,y-16-h]].concat([[Math.min(Math.max(6,x-w/2),W-w-6),y+16],[Math.min(Math.max(6,x-w/2),W-w-6),y-16-h]])){if(a<4||b<4||a+w>W-4||b+h>H-4||hit(a,b,w,h))continue;put(a-2,b-2,w+4,h+4);g.beginPath();g.roundRect(a,b,w,h,7);g.fillStyle=col.el;g.fill();g.fillStyle=col.bg;g.textAlign='left';g.fillText(t,a+8,b+h/2+.8);break}g.globalAlpha=1}
  // стрелки кольца
  const arr=(x,y,a,cl,z)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-z*.5,-z);g.lineTo(z*.5,0);g.lineTo(-z*.5,z);g.strokeStyle=cl;g.lineWidth=Math.max(1.3,Math.min(2,z*.5));g.stroke();g.restore()};
  const run=(l,gap,z,ac=col.bg)=>{const p=l.map(q=>[X(q[0]),Y(q[1])]),T=p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),st=T<gap*1.5?T:T/Math.round(T/gap);let n=st/2;
@@ -275,6 +280,9 @@ function paint(){raf=0;HR=[];RS=selD&&!sel&&selD.rt?.length?selD.rt:null;const d
  // масштаб и подпись источника
  const m=[50,100,200,500,1000,2000,5000].filter(a=>a*k<130).pop()||50,ty=H-14;halo(m<1000?m+' м':m/1000+' км',14+m*k/2,ty-9,'600 12px ',col.ink);g.fillStyle=col.ink;g.fillRect(14,ty,m*k,2.5);
  halo('© OpenStreetMap, Overture Maps',W-8,H-9,'400 11px ',col.st,'right')}
+const REN={samara:[[0,4240,'на Новокуйбышевск и Сызрань'],[28342,21345,'на Кинель и Похвистнево'],[22992,26393,'на Тольятти']],tlt:[[36288,4416,'на Самару'],[21438,0,'на Жигулёвск и Сызрань']],nk:[[0,991,'на Чапаевск и Сызрань'],[21300,11320,'на Самару']]};
+// конец линии, точка примерно в 250 м до него (для направления), подпись
+const railEnds=c=>{const k=Object.keys(DATA).find(n=>DATA[n]===c),o=[];for(const a of c.rail.l){const l=dec(a);for(const m of[l,l.slice().reverse()]){const e=m[0],t=REN[k]?.find(z=>Math.hypot(z[0]-e[0],z[1]+e[1])<30);if(!t)continue;let i=1;while(i<m.length-1&&Math.hypot(m[i][0]-e[0],m[i][1]-e[1])<250)i++;o.push([e,m[i],t[2]])}}return o};
 const go=()=>{raf||=requestAnimationFrame(draw)};
 const soft=()=>{if(raf)return;if(!bv||cost<7)return go();const s=v.k/bv.k,dx=(bv.x-v.x)*v.k,dy=(bv.y-v.y)*v.k;if(Math.abs(dx)>W*.16||Math.abs(dy)>H*.16||s>1.5||s<.75)return go();cv.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;clearTimeout(tm);tm=setTimeout(go,120)};
 function lim(){const c=DATA[cur];v.k=Math.min(1.2,Math.max(Math.min(W/c.w,H/c.h)*.8,v.k));v.x=Math.min(c.w,Math.max(0,v.x));v.y=Math.min(0,Math.max(-c.h,v.y))}
