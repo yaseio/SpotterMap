@@ -82,7 +82,17 @@ a{color:var(--trol)}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SpotterMap"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f141b" media="(prefers-color-scheme:dark)">
-<script>if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js')</script>
+<script>
+// открытая карта сама находит новую версию и переходит на неё, оставаясь на том же месте
+if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost')){const S=navigator.serviceWorker;let reg,had=!!S.controller,nw=0,at=0;
+S.register('sw.js',{updateViaCache:'none'}).then(r=>reg=r).catch(()=>{});
+const see=()=>document.visibilityState=='visible',chk=()=>{if(reg&&see()&&navigator.onLine)reg.update().catch(()=>{})};
+setInterval(chk,120000);for(const e of['visibilitychange','online','pageshow'])(e=='visibilitychange'?document:window).addEventListener(e,()=>{chk();go()});
+for(const e of['pointerdown','pointermove','touchmove','wheel','scroll','keydown'])addEventListener(e,()=>{at=Date.now()},{passive:true,capture:true});
+const go=()=>{if(!nw)return;clearTimeout(nw);const busy=see()&&Date.now()-at<2500,big=document.getElementById('big'),o=busy||big&&!big.hidden?null:window.__st&&__st();if(!o){nw=setTimeout(go,1000);return}try{sessionStorage.setItem('upd',JSON.stringify(o))}catch{}location.reload()};
+S.addEventListener('controllerchange',()=>{if(had){nw=1;go()}had=1});
+addEventListener('load',()=>{let o;try{o=sessionStorage.getItem('upd');sessionStorage.removeItem('upd')}catch{}if(o)try{__rs(JSON.parse(o))}catch{}})}
+</script>
 </head><body>
 <div id="app"><h1 class="vh">SpotterMap: карта трамваев и троллейбусов</h1>
 <div id="box"><canvas id="c" tabindex="0" aria-label="Карта города с маршрутами"></canvas><canvas id="ov" aria-hidden="true"></canvas>
@@ -669,5 +679,8 @@ const ro=new ResizeObserver(size);ro.observe(box);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=cur)open1(h)});
 showTips();colors();size();{const h=location.hash.slice(1);town(DATA[h.split('/')[0]]?h.split('/')[0]:'samara');if(h.includes('/'))open1(h)}document.fonts?.ready.then(()=>{fontOk=1;for(const c of Object.values(DATA))c.JN=null;go()});
 window.__v=()=>v;
+// запомнить, что открыто, и вернуть после обновления сайта. null – сейчас обновлять нельзя: включено «Где я»
+window.__st=()=>{if(GP&&GP.on)return null;const m=selD?.mod&&/^модель /.test(selD.n)?fleet()[+selD.n.slice(7)]:null,a=$('app').style;return{c:cur,v:[v.x,v.y,v.k],w:view,d:lay.d,p:a.getPropertyValue('--ph'),b:back,q:$('card').hidden?'':$('pln')?'left':m?'m/'+(m.k||m.n):sel&&sel.t!='m'?sel.t+'/'+sel.n:'',s:!!sel&&sel.t!='m'&&$('card').hidden?sel.t+'/'+sel.n:'',y:$('pb').scrollTop}};
+window.__rs=o=>{if(!DATA[o.c])return;if(o.c!=cur)town(o.c);lay.d=o.d||0;view='rml'.includes(o.w)?o.w:'r';if(o.p)$('app').style.setProperty('--ph',o.p);ui();show();if(o.q=='left')left();else if(o.q)open1(o.c+'/'+o.q.split('/').map(encodeURIComponent).join('/'));else if(o.s){const[t,...n]=o.s.split('/'),q=DATA[cur].T.find(r=>r.t==t&&r.n==n.join('/'));if(q){sel=q;ui()}}back=o.b||0;size();[v.x,v.y,v.k]=o.v;lim();go();$('pb').scrollTop=o.y||0};
 }
 </script></body></html>
