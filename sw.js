@@ -1,5 +1,5 @@
 // карта открывается из памяти телефона, новая версия подгружается при наличии сети
-const C='karta-ecb77c4f',F=['./','manifest.json','icon-180.png','icon-512.png'];
+const C='karta-aee68826',F=['./','manifest.json','icon-180.png','icon-512.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('karta-')&&n!=C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;
