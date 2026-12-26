@@ -546,7 +546,7 @@ const MI={samara:{ziu:['Здесь вместе три похожие модиф
 function spot(c,s,i){const o=[X(s[1]),Y(-s[2])];let[x,y]=o;const B=[...c.E.map(e=>[X(e[1]),Y(-e[2]),27]),...(c.rail&&lay.r?c.rail.s.map(q=>[X(q[1]),Y(-q[2]),24]):[]),...c.stops.filter(q=>q[0]).map(q=>[X(q[2]),Y(-q[3]),24]),...c.spots.slice(0,i).filter(q=>q.q).map(q=>[...q.q,25])].filter(b=>Math.hypot(b[0]-x,b[1]-y)<90);
  for(let n=0;n<12;n++){let m=0;for(const b of B){let dx=x-b[0],dy=y-b[1],d=Math.hypot(dx,dy);if(d>=b[2]-.1)continue;if(d<.5){dx=0;dy=1;d=1}x=b[0]+dx/d*b[2];y=b[1]+dy/d*b[2];m=1}if(!m)break}return Math.hypot(x-o[0],y-o[1])<70?[x,y]:o}
 // маршруты из подсказок читателей, которые подтвердил владелец
-const TIP={samara:[['ЗиУ-682 (ВЗТМ)','b',['16'],'Машину № 910 снимали на маршруте 16. На других маршрутах она тоже может работать.']]};
+const TIP={samara:[['ЗиУ-682 (ВЗТМ)','b',['6','16'],'Машину № 910 снимали на маршрутах 6 и 16, чаще на 6-м. На других маршрутах она тоже может работать.']]};
 function fleet(){const c=DATA[cur];if(c.FL)return c.FL;const M=new Map,get=(k,n,t)=>{if(k=='sztm')k='sztm2';const K=k||n;M.has(K)||M.set(K,{k,n:k?nm(k):n,t,rt:[],dp:[],a:0});return M.get(K)};
  for(const r of c.T)for(const k of r.ph){const m=get(k,'',r.t);m.a=1;m.rt.push(r)}
  c.D.forEach((d,j)=>{const q=DEP[cur]?.[d.n];if(!q||q.t=='m')return;for(const z of['w','i'])for(const[k,x,n]of q[z]){const m=get(k,n,q.t);if(z=='w'){m.a=1;m.q=(m.q||0)+(+(x.match(/\d+/)||[0])[0])}let e=m.dp.find(o=>o.j==j);e||m.dp.push(e={j});e[z]=cnt(x)}});for(const[n,t,q,x]of TIP[cur]||[]){const m=M.get(n);if(m){m.rt=c.T.filter(r=>r.t==t&&q.includes(r.n));m.tip=x}}const L=[...M.values()],a=L.findIndex(m=>m.k=='t3su2');if(a>0){const[z]=L.splice(a,1);L.splice(L.findIndex(m=>m.k=='t3su')+1,0,z)}return c.FL=L}
