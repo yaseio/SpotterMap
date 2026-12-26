@@ -438,7 +438,7 @@ function paint0(){LC=new Set;let AR=[];RS=selD&&!sel&&selD.rt?.length?selD.rt:nu
      C.sort((a,b)=>a[0]-b[0]);let ok=0;for(const[,z,x,y]of C){for(const sd of[1,-1]){if(PLAN.ban.some(b=>b[0]==qi&&b[2]==sd&&Math.abs(b[1]-z)<b[3]&&BN<=b[4]))continue;CI=qi+'_'+z;if(set(q,z,R,q.t,sd,0)){PLAN.lab.push([qi,Math.round(z),sd,BN]);PL.push([id,x,y]);ok=1;break}}if(ok)break}if(!ok)break}})}
  }
  // таблички конечных: название и номера маршрутов, которые здесь заканчиваются
- for(const e of TE){if(!e.ok||!(sel||k>.038))continue;const x=X(e[1]),y=Y(-e[2]),r=sel?10:7.5,f=sel?'700 15px ':far?'600 12px ':'700 13px ',G=[];
+ for(const e of TE){if(!e.ok||!(sel||k>(TE.length>9?.038:.01)))continue;const x=X(e[1]),y=Y(-e[2]),r=sel?10:7.5,f=sel?'700 15px ':far?'600 12px ':'700 13px ',G=[];
   if(!sel)for(const [t,o] of[['t',0],['t',1],['b',0],['b',1],['e',0],['e',1],['m',0]]){const n=e[3].filter(q=>q.t==t&&!!q.off==!!o&&vis(q));if(multi&&t!='m'){for(const q of n){const z=[ds(q),q.cc,q.t];z.rs=[q];G.push(z)}continue}const nn=n.map(ds);for(let i=0;i<nn.length;i+=5){G.push([nn.slice(i,i+5).join(' · '),t=='m'?LM(sel.n):CL(t)]);G.at(-1).rs=n.slice(i,i+5)}}
   g.font='700 12.5px '+ff;let cx=0,cy=0,cw=0,pt0='';for(const q of G){const w=g.measureText(q[0]).width+10;if(multi)q.splice(2);if(cx&&(cx+w>150||pt0!=q.rs[0].t)){cx=0;cy+=22}pt0=q.rs[0].t;q.push(cx,cy,w);cx+=w+(multi?2:4);cw=Math.max(cw,cx-(multi?2:4))}
   g.font=f+ff;const w=Math.max(g.measureText(e[0]).width,cw)+(sel?4:14),h=sel?20:cy+(far?42:47);
